@@ -5,12 +5,12 @@
 <h1 align="center">PHP Platform</h1>
 
 <p align="center">
-  Shared <strong>FrankenPHP / PHP 8.5</strong> Docker base images, GitHub <strong>Reusable Workflows</strong>, and a shared <strong>Renovate preset</strong> for all applications created from <a href="https://github.com/rdurica/php-starter-kit"><strong>rdurica/php-starter-kit</strong></a>.
+  Shared <strong>FrankenPHP / PHP 8.5 &amp; 8.6</strong> Docker base images, GitHub <strong>Reusable Workflows</strong>, and a shared <strong>Renovate preset</strong> for all applications created from <a href="https://github.com/rdurica/php-starter-kit"><strong>rdurica/php-starter-kit</strong></a>.
 </p>
 
 <p align="center">
-  <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-8.5-777BB4?style=flat&amp;logo=php&amp;logoColor=white" alt="PHP 8.5"></a>
-  <a href="https://frankenphp.dev/"><img src="https://img.shields.io/badge/FrankenPHP-1.12-0EA5E9?style=flat" alt="FrankenPHP 1.12"></a>
+  <a href="https://www.php.net/"><img src="https://img.shields.io/badge/PHP-8.5%20%7C%208.6-777BB4?style=flat&amp;logo=php&amp;logoColor=white" alt="PHP 8.5 | 8.6"></a>
+  <a href="https://frankenphp.dev/"><img src="https://img.shields.io/badge/FrankenPHP-1.14-0EA5E9?style=flat" alt="FrankenPHP 1.14"></a>
   <a href="https://github.com/rdurica/php-platform/actions/workflows/ci.yaml"><img src="https://github.com/rdurica/php-platform/actions/workflows/ci.yaml/badge.svg" alt="Platform CI"></a>
   <a href="https://github.com/rdurica/php-platform/actions/workflows/publish-images.yaml"><img src="https://github.com/rdurica/php-platform/actions/workflows/publish-images.yaml/badge.svg" alt="Publish Images"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22C55E?style=flat" alt="License: MIT"></a>
@@ -59,44 +59,44 @@ Published on every `v*.*.*` tag via [publish-images.yaml](.github/workflows/publ
 
 | Image | Base / Contents | Intended Use |
 | --- | --- | --- |
-| `ghcr.io/rdurica/php-platform/prod:<ver>` | FrankenPHP 1.12 (`php8.5-alpine`), production `php.ini` (`expose_php = Off`), OPcache (`256M`) + tracing JIT (`128M`), hardened `Caddyfile` (`admin off`, security headers, Zstd/Brotli/Gzip), `docker-entrypoint.sh` (`APP_NAME` aware, DB/Redis wait, Laravel/Symfony auto-migrations), `robbyte` user, `/up` `HEALTHCHECK` (no Composer) | Final runtime stage in app `build/prod/Dockerfile` |
-| `ghcr.io/rdurica/php-platform/ci:<ver>` | FrankenPHP 1.12 (`php8.5-alpine`), PHP extensions (`pdo`, `pdo_mysql`, `mysqli`, `pdo_pgsql`, `pgsql`, `zip`, `intl`, `bcmath`, `gd`, `sockets`), `git`, Composer 2 | `vendor` build stage in prod Dockerfiles & fast CI tests |
+| `ghcr.io/rdurica/php-platform/prod:<ver>` | FrankenPHP 1.14 (`php8.5-alpine` / `php8.6-alpine`), production `php.ini` (`expose_php = Off`), OPcache (`256M`) + tracing JIT (`128M`), hardened `Caddyfile` (`admin off`, security headers, Zstd/Brotli/Gzip), `docker-entrypoint.sh` (`APP_NAME` aware, DB/Redis wait, Laravel/Symfony auto-migrations), `robbyte` user, `/up` `HEALTHCHECK` (no Composer) | Final runtime stage in app `build/prod/Dockerfile` |
+| `ghcr.io/rdurica/php-platform/ci:<ver>` | FrankenPHP 1.14 (`php8.5-alpine` / `php8.6-alpine`), PHP extensions (`pdo`, `pdo_mysql`, `mysqli`, `pdo_pgsql`, `pgsql`, `zip`, `intl`, `bcmath`, `gd`, `sockets`), `git`, Composer 2 | `vendor` build stage in prod Dockerfiles & fast CI tests |
 | `ghcr.io/rdurica/php-platform/dev:<ver>` | Everything in `ci` + Xdebug 3, Node.js/npm, OpenSSH, Symfony CLI, Laravel installer (`/usr/local/bin/laravel`), baked dev `Caddyfile` (auto HTTPS + Vite HMR proxy), `entrypoint.sh` (auto-starts `npm run dev` when `node_modules` exists) | Local development via `compose.yaml` |
 
 ### Tagging Policy
 
-Docker base images combine the platform SemVer version with a `-php<major>.<minor>` compatibility suffix (`1.1.0-php8.5`), while git tags and reusable workflow refs stay pure SemVer (`@v1.1.0`).
+Docker base images combine the platform SemVer version with a `-php<major>.<minor>` compatibility suffix (`1.2.0-php8.6`), while git tags and reusable workflow refs stay pure SemVer (`@v1.2.0`).
 
 | Tag format | Example | Behavior |
 | --- | --- | --- |
-| Exact SemVer + PHP | `1.1.0-php8.5` | Immutable pin (recommended in apps for reproducible builds + Renovate PRs) |
-| Minor + PHP | `1.1-php8.5` | Moves with patch releases (`1.1.x-php8.5`) |
-| Major + PHP | `1-php8.5` | Moves with minor & patch releases (`1.x.x-php8.5`) |
-| PHP branch | `php8.5` | Rolling latest for a PHP minor branch |
-| Latest | `latest` | Latest published build of the default PHP version (`8.5`) |
+| Exact SemVer + PHP | `1.2.0-php8.6` | Immutable pin (recommended in apps for reproducible builds + Renovate PRs) |
+| Minor + PHP | `1.2-php8.6` | Moves with patch releases (`1.2.x-php8.6`) |
+| Major + PHP | `1-php8.6` | Moves with minor & patch releases (`1.x.x-php8.6`) |
+| PHP branch | `php8.6` | Rolling latest for a PHP minor branch |
+| Latest | `latest` | Latest published build of the default PHP version (`8.6`) |
 
-Because Renovate's default Docker versioning splits tags at the first `-` (treating `php8.5` as a compatibility suffix), Renovate automatically proposes and auto-merges `1.1.0-php8.5` → `1.1.1-php8.5`, while **never** silently jumping from `-php8.5` to `-php8.6`. Upgrading an app to a newer PHP minor branch is always an explicit change (`-php8.5` → `-php8.6`).
+Because Renovate's default Docker versioning splits tags at the first `-` (treating `php8.5` as a compatibility suffix), Renovate automatically proposes and auto-merges `1.1.0-php8.5` → `1.2.0-php8.5`, while **never** silently jumping from `-php8.5` to `-php8.6`. Upgrading an app to a newer PHP minor branch is always an explicit change (`-php8.5` → `-php8.6`).
 
 > [!NOTE]
-> **Adding a new PHP minor branch (e.g. `8.6`):** add `'8.6'` to `strategy.matrix.php` in both [.github/workflows/ci.yaml](.github/workflows/ci.yaml) and [.github/workflows/publish-images.yaml](.github/workflows/publish-images.yaml), release a new SemVer tag, and opt applications in explicitly by updating `-php8.5` → `-php8.6`.
+> **Adding a new PHP minor branch (e.g. `8.7`):** add `'8.7'` to `strategy.matrix.php` in both [.github/workflows/ci.yaml](.github/workflows/ci.yaml) and [.github/workflows/publish-images.yaml](.github/workflows/publish-images.yaml), release a new SemVer tag, and opt applications in explicitly by updating `-php8.6` → `-php8.7`.
 
 ### Exact Upstream Versions (OCI Labels)
 
 Every published image records the exact upstream patch versions detected at build time:
 
 ```bash
-docker inspect --format '{{ index .Config.Labels "dev.php-platform.php-version" }} / {{ index .Config.Labels "dev.php-platform.frankenphp-version" }}' ghcr.io/rdurica/php-platform/prod:1.1.0-php8.5
+docker inspect --format '{{ index .Config.Labels "dev.php-platform.php-version" }} / {{ index .Config.Labels "dev.php-platform.frankenphp-version" }}' ghcr.io/rdurica/php-platform/prod:1.2.0-php8.6
 ```
 
-- `dev.php-platform.php-version` (e.g. `8.5.11`)
-- `dev.php-platform.php-minor` (e.g. `8.5`)
+- `dev.php-platform.php-version` (e.g. `8.6.0`)
+- `dev.php-platform.php-minor` (e.g. `8.6`)
 - `dev.php-platform.frankenphp-version`
 
 ---
 
 ## Reusable Workflows
 
-All workflows support exact version pinning (`@v1.1.0`, recommended with Renovate) or rolling major pinning (`@v1`).
+All workflows support exact version pinning (`@v1.2.0`, recommended with Renovate) or rolling major pinning (`@v1`).
 
 ### 1. Code Quality ([reusable-code-quality.yaml](.github/workflows/reusable-code-quality.yaml))
 
@@ -105,7 +105,7 @@ Validates Compose files, runs frontend checks (`typecheck`, `lint`, `format:chec
 ```yaml
 jobs:
   quality:
-    uses: rdurica/php-platform/.github/workflows/reusable-code-quality.yaml@v1.1.0
+    uses: rdurica/php-platform/.github/workflows/reusable-code-quality.yaml@v1.2.0
 ```
 
 | Input | Default | Description |
@@ -123,7 +123,7 @@ Handles boilerplate CI validation (`docker compose config` and Hadolint on `buil
 ```yaml
 jobs:
   checks:
-    uses: rdurica/php-platform/.github/workflows/reusable-ci-checks.yaml@v1.1.0
+    uses: rdurica/php-platform/.github/workflows/reusable-ci-checks.yaml@v1.2.0
 ```
 
 | Input | Default | Description |
@@ -143,7 +143,7 @@ jobs:
       contents: read
       packages: write
       security-events: write
-    uses: rdurica/php-platform/.github/workflows/reusable-build.yaml@v1.1.0
+    uses: rdurica/php-platform/.github/workflows/reusable-build.yaml@v1.2.0
 ```
 
 | Input | Default | Description |
@@ -179,9 +179,9 @@ Behavior:
 
 1. Make changes in `docker/` or `.github/workflows/`.
 2. Open a PR or push to `main` — [Platform CI](.github/workflows/ci.yaml) lints and smoke-tests all variants across configured PHP versions.
-3. Create and push a SemVer tag (e.g., `git tag -a v1.1.0 -m "v1.1.0" && git push origin v1.1.0`).
-4. [Publish Base Images](.github/workflows/publish-images.yaml) builds and pushes `1.1.0-php8.5`, `1.1-php8.5`, `1-php8.5`, `php8.5`, and `latest` for `prod`, `ci`, and `dev` to GHCR, embeds exact PHP & FrankenPHP OCI labels, scans each image with Trivy, and updates the floating `v1` git tag.
-5. Renovate propagates `1.1.0-php8.5` and `@v1.1.0` across all connected application repositories.
+3. Create and push a SemVer tag (e.g., `git tag -a v1.2.0 -m "v1.2.0" && git push origin v1.2.0`).
+4. [Publish Base Images](.github/workflows/publish-images.yaml) builds and pushes `1.2.0-php8.5`, `1.2.0-php8.6`, `1.2-php8.5`, `1.2-php8.6`, `1-php8.5`, `1-php8.6`, `php8.5`, `php8.6`, and `latest` for `prod`, `ci`, and `dev` to GHCR, embeds exact PHP & FrankenPHP OCI labels, scans each image with Trivy, and updates the floating `v1` git tag.
+5. Renovate propagates `1.2.0-php8.5` / `1.2.0-php8.6` and `@v1.2.0` across all connected application repositories.
 
 ---
 

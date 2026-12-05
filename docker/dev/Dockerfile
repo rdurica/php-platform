@@ -1,5 +1,5 @@
-ARG FRANKENPHP_VERSION=1.12
-ARG PHP_VERSION=8.5
+ARG FRANKENPHP_VERSION=1.14
+ARG PHP_VERSION=8.6
 FROM dunglas/frankenphp:${FRANKENPHP_VERSION}-php${PHP_VERSION}-alpine
 
 ENV TERM=xterm-256color
@@ -17,7 +17,8 @@ RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone \
         libjpeg-turbo-dev libpng-dev libwebp-dev \
     && install-php-extensions \
         pdo pdo_mysql mysqli pdo_pgsql pgsql \
-        zip intl bcmath gd sockets xdebug
+        zip intl bcmath gd sockets \
+    && (install-php-extensions xdebug || install-php-extensions xdebug/xdebug@3.6.0alpha1)
 
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

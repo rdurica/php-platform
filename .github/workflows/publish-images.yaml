@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         variant: [prod, ci, dev]
-        php: ['8.5']
+        php: ['8.5', '8.6']
     env:
       REGISTRY: ghcr.io
     steps:
@@ -33,7 +33,7 @@ jobs:
       - name: Probe upstream versions
         id: versions
         run: |
-          BASE_IMAGE="dunglas/frankenphp:1.12-php${{ matrix.php }}-alpine"
+          BASE_IMAGE="dunglas/frankenphp:1.14-php${{ matrix.php }}-alpine"
           docker pull "$BASE_IMAGE" >/dev/null
           EXACT_PHP=$(docker run --rm "$BASE_IMAGE" php -r 'echo PHP_VERSION;')
           EXACT_FRANKENPHP=$(docker run --rm "$BASE_IMAGE" frankenphp version | head -n1 | tr -d '\r')
@@ -60,7 +60,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}},suffix=-php${{ matrix.php }}
             type=semver,pattern={{major}},suffix=-php${{ matrix.php }}
             type=raw,value=php${{ matrix.php }},enable=${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
-            type=raw,value=latest,enable=${{ matrix.php == '8.5' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') }}
+            type=raw,value=latest,enable=${{ matrix.php == '8.6' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.description=PHP ${{ steps.versions.outputs.php_version }} / FrankenPHP (${{ matrix.variant }})

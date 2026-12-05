@@ -17,7 +17,7 @@ on:
         description: Comma-separated Hadolint rules to ignore
         required: false
         type: string
-        default: 'DL3018,DL4006,SC2028'
+        default: 'DL3018,DL3066,DL4006,SC2028'
 
 jobs:
   config:

@@ -26,19 +26,19 @@ jobs:
         run: bash -n docker/prod/docker-entrypoint.sh docker/dev/entrypoint.sh
 
       - name: Lint Prod Dockerfile
-        uses: hadolint/hadolint-action@v3.1.0
+        uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: docker/prod/Dockerfile
           ignore: "DL3018,DL4006,SC2028"
 
       - name: Lint CI Dockerfile
-        uses: hadolint/hadolint-action@v3.1.0
+        uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: docker/ci/Dockerfile
           ignore: "DL3018,DL4006,SC2028"
 
       - name: Lint Dev Dockerfile
-        uses: hadolint/hadolint-action@v3.1.0
+        uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: docker/dev/Dockerfile
           ignore: "DL3018,DL4006,SC2028"

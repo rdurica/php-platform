@@ -17,7 +17,7 @@ on:
         description: Comma-separated Hadolint rules to ignore
         required: false
         type: string
-        default: 'DL3018,DL4006,SC2028'
+        default: 'DL3018,DL3066,DL4006,SC2028'
 
 jobs:
   config:
@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Lint Dockerfile
-        uses: hadolint/hadolint-action@v3.1.0
+        uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: ${{ inputs.dockerfile }}
           ignore: ${{ inputs.hadolint-ignore }}

@@ -7,7 +7,7 @@ on:
         description: Node.js version for frontend checks
         required: false
         type: string
-        default: '22'
+        default: '26'
       compose-ci-file:
         description: Path to CI Compose file
         required: false

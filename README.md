@@ -65,17 +65,17 @@ Published on every `v*.*.*` tag via [publish-images.yaml](.github/workflows/publ
 
 ### Tagging Policy
 
-Docker base images combine the platform SemVer version with a `-php<major>.<minor>` compatibility suffix (`1.2.1-php8.6`), while git tags and reusable workflow refs stay pure SemVer (`@v1.2.1`).
+Docker base images combine the platform SemVer version with a `-php<major>.<minor>` compatibility suffix (`1.3.0-php8.6`), while git tags and reusable workflow refs stay pure SemVer (`@v1.3.0`).
 
 | Tag format | Example | Behavior |
 | --- | --- | --- |
-| Exact SemVer + PHP | `1.2.1-php8.6` | Immutable pin (recommended in apps for reproducible builds + Renovate PRs) |
-| Minor + PHP | `1.2-php8.6` | Moves with patch releases (`1.2.x-php8.6`) |
+| Exact SemVer + PHP | `1.3.0-php8.6` | Immutable pin (recommended in apps for reproducible builds + Renovate PRs) |
+| Minor + PHP | `1.3-php8.6` | Moves with patch releases (`1.3.x-php8.6`) |
 | Major + PHP | `1-php8.6` | Moves with minor & patch releases (`1.x.x-php8.6`) |
 | PHP branch | `php8.6` | Rolling latest for a PHP minor branch |
 | Latest | `latest` | Latest published build of the default PHP version (`8.6`) |
 
-Because Renovate's default Docker versioning splits tags at the first `-` (treating `php8.5` as a compatibility suffix), Renovate automatically proposes and auto-merges `1.2.0-php8.5` → `1.2.1-php8.5`, while **never** silently jumping from `-php8.5` to `-php8.6`. Upgrading an app to a newer PHP minor branch is always an explicit change (`-php8.5` → `-php8.6`).
+Because Renovate's default Docker versioning splits tags at the first `-` (treating `php8.5` as a compatibility suffix), Renovate automatically proposes and auto-merges `1.2.0-php8.5` → `1.3.0-php8.5`, while **never** silently jumping from `-php8.5` to `-php8.6`. Upgrading an app to a newer PHP minor branch is always an explicit change (`-php8.5` → `-php8.6`).
 
 > [!NOTE]
 > **Adding a new PHP minor branch (e.g. `8.7`):** add `'8.7'` to `strategy.matrix.php` in both [.github/workflows/ci.yaml](.github/workflows/ci.yaml) and [.github/workflows/publish-images.yaml](.github/workflows/publish-images.yaml), release a new SemVer tag, and opt applications in explicitly by updating `-php8.6` → `-php8.7`.
@@ -85,7 +85,7 @@ Because Renovate's default Docker versioning splits tags at the first `-` (treat
 Every published image records the exact upstream patch versions detected at build time:
 
 ```bash
-docker inspect --format '{{ index .Config.Labels "dev.php-platform.php-version" }} / {{ index .Config.Labels "dev.php-platform.frankenphp-version" }}' ghcr.io/rdurica/php-platform/prod:1.2.1-php8.6
+docker inspect --format '{{ index .Config.Labels "dev.php-platform.php-version" }} / {{ index .Config.Labels "dev.php-platform.frankenphp-version" }}' ghcr.io/rdurica/php-platform/prod:1.3.0-php8.6
 ```
 
 - `dev.php-platform.php-version` (e.g. `8.6.0`)
@@ -96,7 +96,7 @@ docker inspect --format '{{ index .Config.Labels "dev.php-platform.php-version" 
 
 ## Reusable Workflows
 
-All workflows support exact version pinning (`@v1.2.1`, recommended with Renovate) or rolling major pinning (`@v1`).
+All workflows support exact version pinning (`@v1.3.0`, recommended with Renovate) or rolling major pinning (`@v1`).
 
 ### 1. Code Quality ([reusable-code-quality.yaml](.github/workflows/reusable-code-quality.yaml))
 
@@ -105,7 +105,7 @@ Validates Compose files, runs frontend checks (`typecheck`, `lint`, `format:chec
 ```yaml
 jobs:
   quality:
-    uses: rdurica/php-platform/.github/workflows/reusable-code-quality.yaml@v1.2.1
+    uses: rdurica/php-platform/.github/workflows/reusable-code-quality.yaml@v1.3.0
 ```
 
 | Input | Default | Description |
@@ -123,7 +123,7 @@ Handles boilerplate CI validation (`docker compose config` and Hadolint on `buil
 ```yaml
 jobs:
   checks:
-    uses: rdurica/php-platform/.github/workflows/reusable-ci-checks.yaml@v1.2.1
+    uses: rdurica/php-platform/.github/workflows/reusable-ci-checks.yaml@v1.3.0
 ```
 
 | Input | Default | Description |
@@ -143,7 +143,7 @@ jobs:
       contents: read
       packages: write
       security-events: write
-    uses: rdurica/php-platform/.github/workflows/reusable-build.yaml@v1.2.1
+    uses: rdurica/php-platform/.github/workflows/reusable-build.yaml@v1.3.0
 ```
 
 | Input | Default | Description |
@@ -180,9 +180,9 @@ Behavior:
 
 1. Make changes in `docker/` or `.github/workflows/`.
 2. Open a PR or push to `main` — [Platform CI](.github/workflows/ci.yaml) lints and smoke-tests all variants across configured PHP versions.
-3. Create and push a SemVer tag (e.g., `git tag -a v1.2.1 -m "v1.2.1" && git push origin v1.2.1`).
-4. [Publish Base Images](.github/workflows/publish-images.yaml) builds and pushes `1.2.1-php8.5`, `1.2.1-php8.6`, `1.2-php8.5`, `1.2-php8.6`, `1-php8.5`, `1-php8.6`, `php8.5`, `php8.6`, and `latest` for `prod`, `ci`, and `dev` to GHCR, embeds exact PHP & FrankenPHP OCI labels, scans each image with Trivy, and updates the floating `v1` git tag.
-5. Renovate propagates `1.2.1-php8.5` / `1.2.1-php8.6` and `@v1.2.1` across all connected application repositories.
+3. Create and push a SemVer tag (e.g., `git tag -a v1.3.0 -m "v1.3.0" && git push origin v1.3.0`).
+4. [Publish Base Images](.github/workflows/publish-images.yaml) builds and pushes `1.3.0-php8.5`, `1.3.0-php8.6`, `1.3-php8.5`, `1.3-php8.6`, `1-php8.5`, `1-php8.6`, `php8.5`, `php8.6`, and `latest` for `prod`, `ci`, and `dev` to GHCR, embeds exact PHP & FrankenPHP OCI labels, scans each image with Trivy, and updates the floating `v1` git tag.
+5. Renovate propagates `1.3.0-php8.5` / `1.3.0-php8.6` and `@v1.3.0` across all connected application repositories.
 
 ---
 

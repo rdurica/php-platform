@@ -11,6 +11,11 @@
     root /app/src/public
     encode zstd br gzip
 
+    # Reject a body over PHP's post_max_size before PHP reads it. Keep in sync with php.ini.
+    request_body {
+        max_size 8MiB
+    }
+
     php_server
     file_server
 

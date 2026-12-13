@@ -134,7 +134,7 @@ jobs:
 
 ### 3. Production Image Build ([reusable-build.yaml](.github/workflows/reusable-build.yaml))
 
-Multi-stage production build, GHCR push, and Trivy vulnerability scan with SARIF upload.
+Multi-stage production build, GHCR push, and Trivy vulnerability scan with SARIF upload. Private repositories without GitHub Advanced Security cannot upload SARIF; set `trivy-sarif-upload: false` there.
 
 ```yaml
 jobs:
@@ -152,7 +152,8 @@ jobs:
 | `context` | `'.'` | Docker build context |
 | `registry` | `'ghcr.io'` | Target container registry |
 | `push-latest` | `true` | Also push `:latest` tag |
-| `trivy-scan` | `true` | Scan built digest with Trivy and upload SARIF |
+| `trivy-scan` | `true` | Scan built digest with Trivy |
+| `trivy-sarif-upload` | `true` | Upload results to GitHub code scanning; when `false`, print a table and fail on fixable `CRITICAL` vulnerabilities |
 
 ---
 

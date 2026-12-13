@@ -24,7 +24,12 @@ on:
         type: boolean
         default: true
       trivy-scan:
-        description: Scan pushed image with Trivy and upload SARIF
+        description: Scan pushed image with Trivy
+        required: false
+        type: boolean
+        default: true
+      trivy-sarif-upload:
+        description: Upload Trivy results to GitHub code scanning (needs a public repository or GitHub Advanced Security). When false, Trivy prints a table and fails the job on fixable CRITICAL vulnerabilities.
         required: false
         type: boolean
         default: true
@@ -79,7 +84,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Run Trivy vulnerability scanner
-        if: inputs.trivy-scan
+        if: inputs.trivy-scan && inputs.trivy-sarif-upload
         uses: aquasecurity/trivy-action@v0.36.0
         env:
           TRIVY_USERNAME: ${{ github.actor }}
@@ -90,7 +95,20 @@ jobs:
           output: 'trivy-results.sarif'
 
       - name: Upload Trivy scan results
-        if: ${{ always() && steps.build.outcome == 'success' && inputs.trivy-scan }}
+        if: ${{ always() && steps.build.outcome == 'success' && inputs.trivy-scan && inputs.trivy-sarif-upload }}
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: 'trivy-results.sarif'
+
+      - name: Fail on fixable critical vulnerabilities
+        if: inputs.trivy-scan && !inputs.trivy-sarif-upload
+        uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          image-ref: ${{ inputs.registry }}/${{ steps.repo.outputs.image_name }}@${{ steps.build.outputs.digest }}
+          format: 'table'
+          severity: 'CRITICAL'
+          ignore-unfixed: true
+          exit-code: '1'

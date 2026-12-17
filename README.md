@@ -61,7 +61,7 @@ Published on every `v*.*.*` tag via [publish-images.yaml](.github/workflows/publ
 | --- | --- | --- |
 | `ghcr.io/rdurica/php-platform/prod:<ver>` | FrankenPHP 1.14 (`php8.5-alpine` / `php8.6-alpine`), production `php.ini` (`expose_php = Off`, `post_max_size = 8M`, `upload_max_filesize = 2M`), OPcache (`256M`) + tracing JIT (`128M`), hardened `Caddyfile` (`admin off`, security headers, Zstd/Brotli/Gzip, 8 MiB request body limit matching `post_max_size`), `docker-entrypoint.sh` (`APP_NAME` aware, DB/Redis wait, Laravel/Symfony auto-migrations), `robbyte` user, `/up` `HEALTHCHECK` (no Composer) | Final runtime stage in app `build/prod/Dockerfile` |
 | `ghcr.io/rdurica/php-platform/ci:<ver>` | FrankenPHP 1.14 (`php8.5-alpine` / `php8.6-alpine`), PHP extensions (`pdo`, `pdo_mysql`, `mysqli`, `pdo_pgsql`, `pgsql`, `zip`, `intl`, `bcmath`, `gd`, `sockets`), `git`, Composer 2 | `vendor` build stage in prod Dockerfiles & fast CI tests |
-| `ghcr.io/rdurica/php-platform/dev:<ver>` | Everything in `ci` + Xdebug 3, Node.js/npm, OpenSSH, Symfony CLI, Laravel installer (`/usr/local/bin/laravel`), baked dev `Caddyfile` (auto HTTPS + Vite HMR proxy, same 8 MiB request body limit and PHP upload limits as `prod`), `entrypoint.sh` (auto-starts `npm run dev` when `node_modules` exists) | Local development via `compose.yaml` |
+| `ghcr.io/rdurica/php-platform/dev:<ver>` | Everything in `ci` + Node.js/npm, OpenSSH, Symfony CLI, Laravel installer (`/usr/local/bin/laravel`), baked dev `Caddyfile` (auto HTTPS + Vite HMR proxy, same 8 MiB request body limit and PHP upload limits as `prod`), `entrypoint.sh` (auto-starts `npm run dev` when `node_modules` exists) | Local development via `compose.yaml` |
 
 ### Tagging Policy
 

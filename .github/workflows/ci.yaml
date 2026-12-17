@@ -119,6 +119,5 @@ jobs:
             composer --version
             symfony version
             laravel --version
-            php -m | grep -qi xdebug
             php -r "exit(ini_get(\"expose_php\") ? 1 : 0);"
           '
